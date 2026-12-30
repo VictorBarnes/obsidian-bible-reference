@@ -23,8 +23,52 @@
 
 ## Local Bible in your vault
 
-Keep one note per chapter, named like `Genesis 1.md`, with each verse under a
-level 6 heading holding its number (`###### 1`).
+### How to format your notes
+
+Keep one note per chapter, named with the book and chapter number, such as
+`Genesis 1.md`. Notes can sit in subfolders of your Bible folder, for example one
+folder per book:
+
+```text
+Bible/ESV/
+  Genesis/
+    Genesis 1.md
+    Genesis 2.md
+  Psalms/
+    Psalms 23.md
+```
+
+Inside each note, put every verse under a level 6 heading that holds only the
+verse number:
+
+```markdown
+## Section title
+
+###### 1
+
+Text of the first verse.
+
+###### 2
+
+Text of the second verse.
+
+---
+
+[[Genesis 2]]
+```
+
+When the plugin reads a note:
+
+- Everything before the first verse heading is ignored.
+- A horizontal rule (`***`, `---` or `___`) after the first verse ends the
+  chapter, so put one before any footer links and none between verses.
+- Other headings are skipped. Text under them still belongs to the verse above.
+- `<span>` tags are removed and the words inside them are kept.
+- Comments (`%% %%`), footnote markers and block IDs are removed.
+- Line breaks within a verse are joined into one line.
+- Other Markdown and HTML is copied as written.
+
+### Setup
 
 1. Set **Local Bible folder** (for example `Bible/ESV`) and **Local Bible translation**.
 2. To insert text from your notes, choose **Your Bible notes** as the Bible version.
