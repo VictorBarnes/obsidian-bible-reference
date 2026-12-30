@@ -21,6 +21,24 @@
 
 ![obsidian bible reference demo](https://raw.githubusercontent.com/tim-hub/obsidian-bible-reference/master/docs/obsidian-bible-reference-demo.gif)
 
+## Local Bible in your vault
+
+Keep one note per chapter, named like `Genesis 1.md`, with each verse under a
+level 6 heading holding its number (`###### 1`).
+
+1. Set **Local Bible folder** (for example `Bible/ESV`) and **Local Bible translation**.
+2. To insert text from your notes, choose **Your Bible notes** as the Bible version.
+3. To link to your notes, choose **Local notes** as the Reference Link Source.
+
+A reference link opens the first verse of the range. To also link every other
+verse, turn on **Invisible verse links**. These links only show in source mode,
+and need **Local notes** as the link source and a visible reference link.
+
+Text from your notes is inserted without HTML spans, and each verse is a single
+line, so poetry line breaks are not kept. Your notes are not changed. One local
+folder can be set at a time. Verse Of The Day still comes from its online
+source.
+
 ## How to use
 
 1. Open a note in Obsidian.md application

@@ -7,12 +7,20 @@ import { BibleMultiChapterSeparatorFormat } from '../data/BibleMultiChapterSepar
 import { BibleVerseSegmentSeparatorFormat } from '../data/BibleVerseSegmentSeparatorFormat'
 import { IVerse } from '../interfaces/IVerse'
 import { getBookTag, getChapterTag } from '../utils/getTags'
+import {
+  findChapterFile,
+  LOCAL_VERSION_KEY,
+  localWikilink,
+  usesLocalLinks,
+} from '../local/localBible'
 
 export abstract class BaseVerseFormatter {
   protected settings: BibleReferencePluginSettings
   protected verseReference: VerseReference
 
   protected verses?: IVerse[] = []
+  // one vault scan per chapter, not one per verse number
+  private localFiles = new Map<number, ReturnType<typeof findChapterFile>>()
 
   protected constructor(
     settings: BibleReferencePluginSettings,
@@ -217,6 +225,13 @@ export abstract class BaseVerseFormatter {
     const verseNumberLinkFormat = this.settings.internalLinkingFormat || 'None'
     if (verseNumberLinkFormat === 'None') return ''
     const verseNumStr = verseNumber.toString()
+    const file = this.findLocalFile(chapterNumber)
+    if (file && verseNumberLinkFormat === '[[Book Chapter#^Verse|Verse]]') {
+      return localWikilink(file, verseNumStr, verseNumber, '^')
+    }
+    if (file && verseNumberLinkFormat === '[[Book Chapter#Verse|Verse]]') {
+      return localWikilink(file, verseNumStr, verseNumber)
+    }
     switch (verseNumberLinkFormat) {
       case '[[Book Chapter#^Verse|Verse]]':
         return `[[${bookName} ${chapterNumber}#^${verseNumStr}|${verseNumStr}]]`
@@ -227,6 +242,31 @@ export abstract class BaseVerseFormatter {
       default:
         return ''
     }
+  }
+
+  /**
+   * The local note for a chapter, when the text or the links come from the
+   * vault. A full path keeps links unambiguous with several translations.
+   */
+  protected findLocalFile(chapterNumber: number) {
+    const versionKey = this.settings.bibleVersion
+    if (
+      versionKey !== LOCAL_VERSION_KEY &&
+      !usesLocalLinks(this.settings, versionKey)
+    ) {
+      return undefined
+    }
+    if (!this.localFiles.has(chapterNumber)) {
+      this.localFiles.set(
+        chapterNumber,
+        findChapterFile(
+          this.settings,
+          this.verseReference.bookName,
+          chapterNumber
+        )
+      )
+    }
+    return this.localFiles.get(chapterNumber)
   }
 
   /**

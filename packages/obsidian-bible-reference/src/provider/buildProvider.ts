@@ -5,19 +5,27 @@ import { BibleAPISourceCollection } from '../data/BibleApiSourceCollection'
 import { BollyLifeProvider } from './BollyLifeProvider'
 import { BibleSuperSearchProvider } from './BibleSuperSearchProvider'
 import { OfflineProvider } from './OfflineProvider'
+import { LocalProvider } from './LocalProvider'
+import {
+  BibleReferencePluginSettings,
+  DEFAULT_SETTINGS,
+} from '../data/constants'
 
 /**
  * Build the Bible API provider for the given Bible version.
  * Bible API is the default when the source is unrecognised.
  */
 export const buildProvider = (
-  bibleVersion: IBibleVersion
+  bibleVersion: IBibleVersion,
+  settings: BibleReferencePluginSettings = DEFAULT_SETTINGS
 ): BaseBibleAPIProvider => {
   switch (bibleVersion.apiSource) {
     case BibleAPISourceCollection.bollsLife:
       return new BollyLifeProvider(bibleVersion)
     case BibleAPISourceCollection.bibleSuperSearch:
       return new BibleSuperSearchProvider(bibleVersion)
+    case BibleAPISourceCollection.local:
+      return new LocalProvider(bibleVersion, settings)
     case BibleAPISourceCollection.offline:
       return new OfflineProvider(bibleVersion)
     case BibleAPISourceCollection.bibleApi:

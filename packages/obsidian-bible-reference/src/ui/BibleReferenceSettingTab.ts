@@ -47,7 +47,9 @@ import { getBookTag, getChapterTag } from '../utils/getTags'
 import {
   isTranslationAllowed,
   offlineModeBlockedMessage,
+  offlineVersionKey,
 } from '../utils/offlineMode'
+import { setUpLocalBibleOptions } from './localBibleSettings'
 
 function escapeHtml(unsafe: string) {
   return unsafe
@@ -95,6 +97,7 @@ export class BibleReferenceSettingTab extends PluginSettingTab {
     this.setUpHyperlinkingOptions()
     this.setUpLinkOnlyOptions()
     this.setUpSourceOfReferenceOptions()
+    setUpLocalBibleOptions(this.containerEl, this.plugin)
     this.setUpVerseFormatOptions()
     this.setUpVerseNumberFormatOptions()
     this.setUpMultiChapterSeparatorOptions()
@@ -396,7 +399,7 @@ Obsidian Bible Reference  is proudly powered by
           .onChange(async (value) => {
             this.plugin.settings.offlineMode = value
             this.plugin.settings.bibleVersion = value
-              ? OFFLINE_VERSION_KEY
+              ? offlineVersionKey(this.plugin.settings.defaultBibleVersion)
               : this.plugin.settings.defaultBibleVersion
             await this.plugin.saveSettings()
             pluginEvent.trigger('bible-reference:settings:version', [
@@ -604,7 +607,7 @@ Obsidian Bible Reference  is proudly powered by
     const setting = new Setting(this.containerEl)
       .setName('Reference Link Source')
       .setDesc(
-        'Choose the source for verse reference links: Original (API provider), Blue Letter Bible, Bible Gateway, Literal Word, Logos, or StepBible'
+        'Choose the source for verse reference links: Original (API provider), Blue Letter Bible, Bible Gateway, Literal Word, Logos, StepBible, or your local notes'
       )
     setting.setTooltip(
       'Select which service to use for generating verse reference links. This only applies when hyperlinking or Link Only is enabled.'
@@ -616,6 +619,7 @@ Obsidian Bible Reference  is proudly powered by
       dropdown.addOption('literalword', 'Literal Word')
       dropdown.addOption('logos', 'Logos')
       dropdown.addOption('stepbible', 'StepBible')
+      dropdown.addOption('local', 'Local notes')
       dropdown.setValue(this.plugin.settings.sourceOfReference || 'original')
       if (
         !this.plugin.settings?.enableHyperlinking &&
@@ -631,6 +635,7 @@ Obsidian Bible Reference  is proudly powered by
           | 'literalword'
           | 'logos'
           | 'stepbible'
+          | 'local'
         this.updateLogosFallbackVisibility()
         await this.plugin.saveSettings()
         new Notice('Reference Link Source Updated')

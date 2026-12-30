@@ -14,10 +14,8 @@ import { VerseOfDayModal } from './suggesetor/VerseOfDayModal'
 import { getEnhancedVod } from './provider/verseOfDayApi'
 import { splitBibleReference } from './utils/splitBibleReference'
 import { VerseOfDaySuggesting } from './verse/VerseOfDaySuggesting'
-import {
-  getBibleVersion,
-  OFFLINE_VERSION_KEY,
-} from './data/BibleVersionCollection'
+import { getBibleVersion } from './data/BibleVersionCollection'
+import { setLocalBibleApp, versionLabel } from './local/localBible'
 import { pluginEvent } from './obsidian/PluginEvent'
 import { BibleReferenceAPI } from './api/PluginAPI'
 import { verseCache } from './provider/verseCache'
@@ -25,6 +23,7 @@ import { withAvailableVersions } from './data/withAvailableVersions'
 import {
   isTranslationAllowed,
   offlineModeBlockedMessage,
+  offlineVersionKey,
 } from './utils/offlineMode'
 
 export default class BibleReferencePlugin extends Plugin {
@@ -41,6 +40,7 @@ export default class BibleReferencePlugin extends Plugin {
   private statusBarIndicator?: HTMLElement
 
   async onload() {
+    setLocalBibleApp(this.app)
     console.debug('loading plugin -', APP_NAMING.appName)
 
     await this.loadSettings()
@@ -79,6 +79,7 @@ export default class BibleReferencePlugin extends Plugin {
     this.tryRemoveStatusBarIndicator()
     pluginEvent.offAll() // so that we don't have to worry about off ref in multiple places
     verseCache.flushNow()
+    setLocalBibleApp(undefined)
   }
 
   async loadSettings() {
@@ -95,7 +96,9 @@ export default class BibleReferencePlugin extends Plugin {
     // Switching to an online translation is blocked while Offline Mode is on
     // (see isTranslationAllowed), so this never discards a valid choice.
     if (this.settings.offlineMode) {
-      this.settings.bibleVersion = OFFLINE_VERSION_KEY
+      this.settings.bibleVersion = offlineVersionKey(
+        this.settings.defaultBibleVersion
+      )
     }
     verseCache.setPersist(() => {
       void this.persistData()
@@ -253,7 +256,7 @@ export default class BibleReferencePlugin extends Plugin {
       this.settings.bibleVersionStatusIndicator ===
       BibleVersionNameLengthEnum.Short
     ) {
-      return `${selectedVersion.key.toUpperCase()}`
+      return versionLabel(this.settings, selectedVersion.key)
     } else if (
       this.settings.bibleVersionStatusIndicator ===
       BibleVersionNameLengthEnum.Full

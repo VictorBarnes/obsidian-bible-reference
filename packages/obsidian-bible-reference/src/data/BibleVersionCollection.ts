@@ -1,5 +1,6 @@
 import { IBibleVersion } from '../interfaces/IBibleVersion'
 import { BibleAPISourceCollection } from './BibleApiSourceCollection'
+import { LOCAL_VERSION_KEY } from '../local/localBible'
 
 /**
  * This file contains the collection of Bible versions
@@ -8,6 +9,13 @@ import { BibleAPISourceCollection } from './BibleApiSourceCollection'
 export const DEFAULT_BIBLE_VERSION_KEY = 'bbe'
 export const OFFLINE_VERSION_KEY = 'web-offline'
 export const BibleVersionCollectionEnglish = [
+  {
+    key: LOCAL_VERSION_KEY,
+    versionName: 'Your Bible notes',
+    language: 'English',
+    code: 'en',
+    apiSource: BibleAPISourceCollection.local,
+  },
   {
     key: OFFLINE_VERSION_KEY,
     versionName: 'World English Bible',

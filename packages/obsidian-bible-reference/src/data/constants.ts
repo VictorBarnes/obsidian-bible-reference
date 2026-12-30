@@ -60,6 +60,9 @@ export interface BibleReferencePluginSettings {
   displayBibleIconPrefixAtHeader?: boolean // this is binding to to header collapsible option
   enableInternalLinking?: string
   logosFallbackVersion?: string
+  localBibleFolder?: string // vault folder holding the chapter notes
+  localInvisibleLinks?: boolean // also link every other verse, hidden
+  localBibleLabel?: string // translation name shown for the local Bible
   sourceOfReference?:
     | 'original'
     | 'blb'
@@ -67,6 +70,7 @@ export interface BibleReferencePluginSettings {
     | 'literalword'
     | 'logos'
     | 'stepbible'
+    | 'local'
   bookNameLanguage?: BookNameLanguageEnum
 }
 
@@ -97,6 +101,9 @@ export const DEFAULT_SETTINGS: BibleReferencePluginSettings = {
   internalLinkingFormat: 'None',
   enableInternalLinking: 'None',
   logosFallbackVersion: 'niv2011',
+  localBibleFolder: '',
+  localBibleLabel: 'Local',
+  localInvisibleLinks: false,
   sourceOfReference: 'biblegateway',
   bookNameLanguage: BookNameLanguageEnum.VersionSpecific,
 }

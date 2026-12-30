@@ -30,6 +30,14 @@ import {
   getCanonicalBookName,
   getFullBookName,
 } from '../utils/bookNameReference'
+import {
+  findChapterFile,
+  LOCAL_VERSION_KEY,
+  localWikilink,
+  usesLocalLinks,
+  verseNumbersIn,
+  versionLabel,
+} from '../local/localBible'
 
 /**
  * Verse Suggesting
@@ -77,7 +85,7 @@ export class VerseSuggesting extends BaseVerseFormatter {
         : ''
     content +=
       this.settings?.chapterBacklinking === OutgoingLinkPositionEnum.Header
-        ? ` [[${this.verseReference.bookName} ${this.verseReference.chapterNumber}]]`
+        ? ` ${this.getChapterBacklink()}`
         : ''
     return content
   }
@@ -95,10 +103,76 @@ export class VerseSuggesting extends BaseVerseFormatter {
           : ''
       bottom +=
         this.settings?.chapterBacklinking === OutgoingLinkPositionEnum.Bottom
-          ? ` [[${this.verseReference.bookName} ${this.verseReference.chapterNumber}]]`
+          ? ` ${this.getChapterBacklink()}`
           : ''
     }
     return bottom + '\n'
+  }
+
+  private getChapterBacklink(): string {
+    const { bookName, chapterNumber } = this.verseReference
+    const name = `${bookName} ${chapterNumber}`
+    const file = this.findLocalFile(chapterNumber)
+    return file ? localWikilink(file, name) : `[[${name}]]`
+  }
+
+  /**
+   * A link to the reference itself: a wikilink for local notes (falling back
+   * to plain text when the note is missing), a markdown link otherwise.
+   */
+  private getReferenceMarkdownLink(): string {
+    const label = this.getReferenceLabel()
+    if (usesLocalLinks(this.settings, this.bibleVersion)) {
+      const { chapterNumber, verseNumber } = this.verseReference
+      const file = findChapterFile(
+        this.settings,
+        this.verseReference.bookName,
+        chapterNumber
+      )
+      return file
+        ? localWikilink(file, label, verseNumber) +
+            this.getInvisibleLinks(file.path)
+        : label
+    }
+    return `[${label}](${this.getUrlForReference()})`
+  }
+
+  /**
+   * Links with empty display text to every other verse in the reference, so
+   * each one is recorded in the note while only the reference is visible.
+   */
+  private getInvisibleLinks(firstPath: string): string {
+    if (!this.settings.localInvisibleLinks) return ''
+    const { bookName, chapterNumber, verseNumber, ranges } = this.verseReference
+    const links = new Set<string>()
+    ranges.forEach((range) => {
+      const segments = isCrossChapterReference(range)
+        ? splitIntoChapterSegments({ bookName, ...range } as VerseReference)
+        : [
+            {
+              chapterNumber: range.chapterNumber,
+              verseStart: range.verseNumber,
+              verseEnd: range.verseNumberEnd ?? range.verseNumber,
+            },
+          ]
+      segments.forEach(({ chapterNumber: chapter, verseStart, verseEnd }) => {
+        const file = findChapterFile(this.settings, bookName, chapter)
+        if (!file) return
+        verseNumbersIn(file)
+          .filter((n) => n >= verseStart && n <= (verseEnd ?? Infinity))
+          // the visible link already points at the first verse
+          .filter(
+            (n) =>
+              !(
+                file.path === firstPath &&
+                chapter === chapterNumber &&
+                n === verseNumber
+              )
+          )
+          .forEach((n) => links.add(localWikilink(file, '', n)))
+      })
+    })
+    return [...links].join('')
   }
 
   /**
@@ -107,9 +181,12 @@ export class VerseSuggesting extends BaseVerseFormatter {
   public renderSuggestion(el: HTMLElement, linkOnly = false) {
     const outer = el.createDiv({ cls: 'obr-suggester-container' })
     // @ts-ignore
-    outer
-      .createDiv({ cls: 'obr-shortcode' })
-      .setText(linkOnly ? this.linkOnlyContent : this.bodyContent)
+    outer.createDiv({ cls: 'obr-shortcode' }).setText(
+      linkOnly
+        ? // keep the hidden links out of the suggestion preview
+          this.linkOnlyContent.replace(/\[\[[^\]|]*\|\]\]/g, '')
+        : this.bodyContent
+    )
   }
 
   /**
@@ -117,7 +194,7 @@ export class VerseSuggesting extends BaseVerseFormatter {
    * Never fetches, so it works offline.
    */
   public get linkOnlyContent(): string {
-    return `[${this.getReferenceLabel()}](${this.getUrlForReference()})`
+    return this.getReferenceMarkdownLink()
   }
 
   public async fetchAndSetVersesText(): Promise<void> {
@@ -136,7 +213,7 @@ export class VerseSuggesting extends BaseVerseFormatter {
       this.bibleProvider.BibleVersionKey !== bibleVersion?.key
     ) {
       // make sure this is only 1 adapter, and it is the same bible version
-      this.bibleProvider = buildProvider(bibleVersion)
+      this.bibleProvider = buildProvider(bibleVersion, this.settings)
     }
 
     const allVerses: IVerse[] = []
@@ -221,6 +298,10 @@ export class VerseSuggesting extends BaseVerseFormatter {
 
   protected getUrlForReference(): string {
     const sourceOfReference = this.settings.sourceOfReference || 'biblegateway'
+    const versionKey =
+      this.bibleVersion === LOCAL_VERSION_KEY
+        ? versionLabel(this.settings, this.bibleVersion).toLowerCase()
+        : this.bibleVersion
     const {
       bookName,
       chapterNumber,
@@ -233,7 +314,9 @@ export class VerseSuggesting extends BaseVerseFormatter {
     // Helper function to generate Bible Gateway URL as fallback
     const getBibleGatewayFallback = (): string => {
       const bibleGatewayVersion =
-        getBibleVersion(this.bibleVersion).bibleGatewayKey ?? this.bibleVersion
+        getBibleVersion(versionKey).key === versionKey
+          ? (getBibleVersion(versionKey).bibleGatewayKey ?? versionKey)
+          : versionKey
       if (this.verseReference.ranges.length > 1) {
         // "Psalm 119:4, 5, 9" - link every segment, not just the first one.
         const passage = getReferenceHead(this.verseReference)
@@ -270,7 +353,7 @@ export class VerseSuggesting extends BaseVerseFormatter {
       if (!this.bibleProvider) {
         const bibleVersion = getBibleVersion(this.bibleVersion)
         if (bibleVersion) {
-          this.bibleProvider = buildProvider(bibleVersion)
+          this.bibleProvider = buildProvider(bibleVersion, this.settings)
         }
       }
       return (
@@ -290,7 +373,7 @@ export class VerseSuggesting extends BaseVerseFormatter {
     const urlBuilders: { [source: string]: () => string } = {
       blb: () =>
         getBLBUrl(
-          this.bibleVersion,
+          versionKey,
           canonicalBookName,
           chapterNumber,
           verseNumber,
@@ -298,14 +381,14 @@ export class VerseSuggesting extends BaseVerseFormatter {
         ),
       literalword: () =>
         getLiteralWordUrl(
-          this.bibleVersion,
+          versionKey,
           canonicalBookName,
           chapterNumber,
           verseNumber
         ),
       logos: () =>
         getLogosUrl(
-          getLogosTranslation(this.settings, this.bibleVersion),
+          getLogosTranslation(this.settings, versionKey),
           canonicalBookName,
           chapterNumber,
           verseNumber,
@@ -313,7 +396,7 @@ export class VerseSuggesting extends BaseVerseFormatter {
         ),
       stepbible: () =>
         getStepbibleUrl(
-          this.bibleVersion,
+          versionKey,
           canonicalBookName,
           chapterNumber,
           verseNumber,
@@ -342,7 +425,7 @@ export class VerseSuggesting extends BaseVerseFormatter {
   private getReferenceLabel(): string {
     const head = getReferenceHead(this.verseReference)
     const version = this.settings?.showVerseTranslation
-      ? ` - ${this.bibleVersion.toUpperCase()}`
+      ? ` - ${versionLabel(this.settings, this.bibleVersion)}`
       : ''
     return `${head}${version}`
   }
@@ -354,7 +437,7 @@ export class VerseSuggesting extends BaseVerseFormatter {
     const leading = ' '
 
     if (this.settings?.enableHyperlinking) {
-      return `${leading}[${label}](${this.getUrlForReference()})`
+      return `${leading}${this.getReferenceMarkdownLink()}`
     }
 
     return `${leading}${label}`
