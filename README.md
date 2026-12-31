@@ -30,16 +30,17 @@ Keep one note per chapter, named with the book and chapter number, such as
 folder per book:
 
 ```text
-Bible/ESV/
+The-Bible/
   Genesis/
     Genesis 1.md
     Genesis 2.md
-  Psalms/
-    Psalms 23.md
+    ...
+  Exodus/
+    Exodus 1.md
+    ...
 ```
 
-Inside each note, put every verse under a level 6 heading that holds only the
-verse number:
+Inside each note, put every verse under a level 6 heading that holds only the verse number:
 
 ```markdown
 ## Section title
@@ -57,31 +58,17 @@ Text of the second verse.
 [[Genesis 2]]
 ```
 
-When the plugin reads a note:
-
-- Everything before the first verse heading is ignored.
-- A horizontal rule (`***`, `---` or `___`) after the first verse ends the
-  chapter, so put one before any footer links and none between verses.
-- Other headings are skipped. Text under them still belongs to the verse above.
-- `<span>` tags are removed and the words inside them are kept.
-- Comments (`%% %%`), footnote markers and block IDs are removed.
-- Line breaks within a verse are joined into one line.
-- Other Markdown and HTML is copied as written.
-
 ### Setup
 
-1. Set **Local Bible folder** (for example `Bible/ESV`) and **Local Bible translation**.
-2. To insert text from your notes, choose **Your Bible notes** as the Bible version.
-3. To link to your notes, choose **Local notes** as the Reference Link Source.
+1. Set **Default Bible Version** to "English - (Local) - Your Local Bible @Vault notes".
+2. Set **Reference Link Source** to "Local Bible".
+3. Set **Local Bible folder** to the path where your Local Bible is stored (e.g. "The-Bible/")
+4. Set **Local Bible Translation** to match the translation of your Local Bible. This will appear next to the reference when you insert a passage or link. Only one Local Bible translation is supported.
+5. (optional) Toggle **Invisible verse links** on to create invisible links to every verse in the passage (i.e., `[[John 1#1|John 1:1-3 - ESV]][[John 1#2|]][[John 1#3|]]`). If this toggle is off, a reference will only link to the first verse of the range (i.e., `[John 1#1|John 1:1-3 - ESV]]`).
 
-A reference link opens the first verse of the range. To also link every other
-verse, turn on **Invisible verse links**. These links only show in source mode,
-and need **Local notes** as the link source and a visible reference link.
+### Notes
 
-Text from your notes is inserted without HTML spans, and each verse is a single
-line, so poetry line breaks are not kept. Your notes are not changed. One local
-folder can be set at a time. Verse Of The Day still comes from its online
-source.
+Verse Of The Day still comes from online.
 
 ## How to use
 
