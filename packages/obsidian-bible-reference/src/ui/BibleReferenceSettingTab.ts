@@ -385,6 +385,7 @@ Obsidian Bible Reference  is proudly powered by
             this.updateBookNameLanguageVisibility()
             pluginEvent.trigger('bible-reference:settings:version', [value])
             new Notice(`Bible Reference - use Version ${value.toUpperCase()}`)
+            this.display() // show or hide local settings
           })
       })
 
@@ -639,6 +640,7 @@ Obsidian Bible Reference  is proudly powered by
         this.updateLogosFallbackVisibility()
         await this.plugin.saveSettings()
         new Notice('Reference Link Source Updated')
+        this.display() // show or hide local settings
       })
     })
   }

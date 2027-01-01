@@ -1,11 +1,16 @@
 import { Setting } from 'obsidian'
 import type BibleReferencePlugin from '../main'
+import { LOCAL_VERSION_KEY, usesLocalLinks } from '../local/localBible'
 
 /** Settings for reading and linking a Bible stored in the vault. */
 export const setUpLocalBibleOptions = (
   containerEl: HTMLElement,
   plugin: BibleReferencePlugin
 ): void => {
+  const { bibleVersion } = plugin.settings
+  const linksLocal = usesLocalLinks(plugin.settings, bibleVersion)
+  if (!linksLocal && bibleVersion !== LOCAL_VERSION_KEY) return
+
   new Setting(containerEl)
     .setName('Local Bible folder')
     .setDesc('Vault folder containing local Bible notes.')
@@ -32,6 +37,8 @@ export const setUpLocalBibleOptions = (
           await plugin.saveSettings()
         })
     )
+
+  if (!linksLocal) return
 
   new Setting(containerEl)
     .setName('Invisible verse links')
