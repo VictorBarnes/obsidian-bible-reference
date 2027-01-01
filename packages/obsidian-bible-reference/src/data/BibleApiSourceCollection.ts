@@ -13,7 +13,7 @@ export const BibleAPISourceCollection = {
     apiUrl: 'https://api.biblesupersearch.com',
   },
   local: {
-    name: 'Vault notes',
+    name: 'User’s Vault',
     apiUrl: '',
   },
   offline: {

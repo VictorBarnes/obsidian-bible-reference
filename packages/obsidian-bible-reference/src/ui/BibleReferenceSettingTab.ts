@@ -607,7 +607,7 @@ Obsidian Bible Reference  is proudly powered by
     const setting = new Setting(this.containerEl)
       .setName('Reference Link Source')
       .setDesc(
-        'Choose the source for verse reference links: Original (API provider), Blue Letter Bible, Bible Gateway, Literal Word, Logos, StepBible, or your local notes'
+        'Choose the source for verse reference links: Original (API provider), Blue Letter Bible, Bible Gateway, Literal Word, Logos, StepBible, or your Local Bible'
       )
     setting.setTooltip(
       'Select which service to use for generating verse reference links. This only applies when hyperlinking or Link Only is enabled.'
@@ -619,7 +619,7 @@ Obsidian Bible Reference  is proudly powered by
       dropdown.addOption('literalword', 'Literal Word')
       dropdown.addOption('logos', 'Logos')
       dropdown.addOption('stepbible', 'StepBible')
-      dropdown.addOption('local', 'Local notes')
+      dropdown.addOption('local', 'Local Bible')
       dropdown.setValue(this.plugin.settings.sourceOfReference || 'original')
       if (
         !this.plugin.settings?.enableHyperlinking &&

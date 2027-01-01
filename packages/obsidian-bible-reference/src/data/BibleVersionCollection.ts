@@ -11,7 +11,7 @@ export const OFFLINE_VERSION_KEY = 'web-offline'
 export const BibleVersionCollectionEnglish = [
   {
     key: LOCAL_VERSION_KEY,
-    versionName: 'Your Bible notes',
+    versionName: 'Local Bible',
     language: 'English',
     code: 'en',
     apiSource: BibleAPISourceCollection.local,

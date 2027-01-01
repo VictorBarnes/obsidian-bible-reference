@@ -29,20 +29,20 @@ const note = (verses: string[]) =>
   ].join('\n')
 
 const files: Record<string, string> = {
-  'Bible/ESV/Genesis/Genesis 1.md': note([
+  'The-Bible/Genesis/Genesis 1.md': note([
     'First.',
     '## Another title\n\nSecond.',
     '<span class="indent"></span>Line one,  \n<span class="indent"></span>line two.',
   ]),
-  'Bible/ESV/Genesis/Genesis 2.md': note(['Next chapter.']),
-  'Bible/ESV/Psalms/Psalms 1.md': note(['A psalm.']),
-  'Bible/KJV/Genesis/Genesis 1.md': note(['Other translation.']),
+  'The-Bible/Genesis/Genesis 2.md': note(['Next chapter.']),
+  'The-Bible/Psalms/Psalms 1.md': note(['A psalm.']),
+  'The-Bible/KJV/Genesis/Genesis 1.md': note(['Other translation.']),
 }
 
 const settings: BibleReferencePluginSettings = {
   ...DEFAULT_SETTINGS,
   bibleVersion: 'local',
-  localBibleFolder: 'Bible/ESV',
+  localBibleFolder: 'The-Bible',
   localBibleLabel: 'ESV',
   sourceOfReference: 'local',
 }
@@ -82,7 +82,7 @@ afterAll(() => setLocalBibleApp(undefined))
 
 describe('local Bible', () => {
   test('parses verses without headings, spans or footer', () => {
-    const verses = parseChapter(files['Bible/ESV/Genesis/Genesis 1.md'])
+    const verses = parseChapter(files['The-Bible/Genesis/Genesis 1.md'])
     expect([...verses]).toEqual([
       [1, 'First.'],
       [2, 'Second.'],
@@ -107,7 +107,7 @@ describe('local Bible', () => {
   test('renders text and a verse link from the chosen folder', async () => {
     const output = await render('Gen 1:1-2')
     expect(output).toContain(
-      '[[Bible/ESV/Genesis/Genesis 1#1|Genesis 1:1-2 - ESV]]'
+      '[[The-Bible/Genesis/Genesis 1#1|Genesis 1:1-2 - ESV]]'
     )
     expect(output).toContain('First.')
     expect(output).not.toContain('Other translation')
@@ -138,7 +138,7 @@ describe('local Bible', () => {
       )
       return suggestion.linkOnlyContent
     }
-    const path = 'Bible/ESV/Genesis/Genesis'
+    const path = 'The-Bible/Genesis/Genesis'
     expect(await linkOnly('Gen 1:1,3')).toBe(
       `[[${path} 1#1|Genesis 1:1, 3 - ESV]][[${path} 1#3|]]`
     )
@@ -158,13 +158,13 @@ describe('local Bible', () => {
       internalLinkingFormat: '[[Book Chapter#Verse|Verse]]',
       chapterBacklinking: OutgoingLinkPositionEnum.Bottom,
     })
-    expect(output).toContain('[[Bible/ESV/Genesis/Genesis 1#2|2]]')
-    expect(output).toContain('[[Bible/ESV/Genesis/Genesis 1|Genesis 1]]')
+    expect(output).toContain('[[The-Bible/Genesis/Genesis 1#2|2]]')
+    expect(output).toContain('[[The-Bible/Genesis/Genesis 1|Genesis 1]]')
   })
 
   test('matches Psalm to a Psalms note', () => {
     expect(findChapterFile(settings, 'Psalm', 1)?.path).toBe(
-      'Bible/ESV/Psalms/Psalms 1.md'
+      'The-Bible/Psalms/Psalms 1.md'
     )
   })
 

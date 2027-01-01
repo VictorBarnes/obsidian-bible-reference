@@ -8,12 +8,10 @@ export const setUpLocalBibleOptions = (
 ): void => {
   new Setting(containerEl)
     .setName('Local Bible folder')
-    .setDesc(
-      'Vault folder with one note per chapter, such as "Bible/ESV". Used by the local version and local links.'
-    )
+    .setDesc('Vault folder containing local Bible notes.')
     .addText((text) =>
       text
-        .setPlaceholder('Bible/ESV')
+        .setPlaceholder('The-Bible')
         .setValue(plugin.settings.localBibleFolder ?? '')
         .onChange(async (value) => {
           plugin.settings.localBibleFolder = value.trim()
@@ -24,7 +22,7 @@ export const setUpLocalBibleOptions = (
   new Setting(containerEl)
     .setName('Local Bible translation')
     .setDesc(
-      'The name shown after references, such as "ESV". Online link sources also use it as the version.'
+      'The name shown after references, such as "WEB". Online link sources also use it as the version.'
     )
     .addText((text) =>
       text
